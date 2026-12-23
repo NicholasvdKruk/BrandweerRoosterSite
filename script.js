@@ -320,11 +320,13 @@ document.querySelectorAll(".nav-item").forEach((button) => {
     const showExercises = button.dataset.view === "exercises";
     const showRoster = button.dataset.view === "roster";
     const showRosterMaker = button.dataset.view === "roster-maker";
+    const showRequests = button.dataset.view === "requests";
     const hideRosterViews = !showRoster && !showRosterMaker;
     document.querySelector(".toolbar").hidden = hideRosterViews;
     document.querySelector(".roster-card").hidden = hideRosterViews;
     document.querySelector("#personnelView").hidden = !showPersonnel;
     document.querySelector("#exerciseLibrary").hidden = !showExercises;
+    document.querySelector("#requestsView").hidden = !showRequests;
 
     const eyebrow = document.querySelector(".topbar .eyebrow");
     const heading = document.querySelector(".topbar h1");
@@ -349,6 +351,11 @@ document.querySelectorAll(".nav-item").forEach((button) => {
       heading.textContent = "Wekelijks rooster";
       addButton.hidden = true;
       render();
+    } else if (showRequests) {
+      eyebrow.textContent = "Accountbeheer";
+      heading.textContent = "Accountaanvragen";
+      addButton.hidden = true;
+      loadRequests();
     } else {
       eyebrow.textContent = "Instellingen";
       heading.textContent = "Instellingen";
@@ -358,6 +365,60 @@ document.querySelectorAll(".nav-item").forEach((button) => {
 });
 
 document.querySelector("#personnelSearch").addEventListener("input", renderPersonnel);
+
+async function loadRequests() {
+  const status = document.querySelector("#requestsStatus");
+  const list = document.querySelector("#requestsList");
+  const refresh = document.querySelector("#refreshRequests");
+  status.textContent = "Aanvragen laden...";
+  list.replaceChildren();
+  refresh.disabled = true;
+  try {
+    const result = await db.rpc("brandweer_pending_users");
+    if (result.error) throw result.error;
+    status.textContent = result.data.length ? "" : "Er zijn geen openstaande aanvragen.";
+    result.data.forEach((request) => {
+      const card = document.createElement("article");
+      card.className = "request-card";
+      const info = document.createElement("div");
+      const email = document.createElement("strong");
+      email.textContent = request.email;
+      const details = document.createElement("p");
+      details.textContent = request.email_confirmed ? "E-mailadres bevestigd" : "Wacht op e-mailbevestiging";
+      const approve = document.createElement("button");
+      approve.className = "primary-button";
+      approve.type = "button";
+      approve.textContent = "Goedkeuren";
+      approve.disabled = !request.email_confirmed;
+      approve.addEventListener("click", async () => {
+        if (!confirm(`Geef je ${request.email} toegang als lid?`)) return;
+        approve.disabled = true;
+        try {
+          const approval = await db.rpc("brandweer_approve_user", { request_id: request.id });
+          if (approval.error) throw approval.error;
+          if (await loadRequests()) {
+            status.textContent = `${request.email} is goedgekeurd en kan nu inloggen.`;
+          }
+        } catch (error) {
+          showError(error);
+          approve.disabled = false;
+        }
+      });
+      info.append(email, details);
+      card.append(info, approve);
+      list.append(card);
+    });
+    return true;
+  } catch (error) {
+    console.error(error);
+    status.textContent = `Aanvragen konden niet worden geladen: ${error.message}`;
+    return false;
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+document.querySelector("#refreshRequests").addEventListener("click", loadRequests);
 
 function renderExerciseLibrary() {
   const search = document.querySelector("#exerciseSearch").value.trim().toLowerCase();
@@ -593,6 +654,7 @@ async function initialize() {
   document.querySelector(".profile-copy strong").textContent = member.user.email || "Ingelogd";
   document.querySelector(".profile-copy span").textContent = isPlanner ? "Planner" : "Lid";
   document.querySelector('[data-view="roster-maker"]').hidden = !isPlanner;
+  document.querySelector('[data-view="requests"]').hidden = !isPlanner;
   document.querySelector("#addPersonnelButton").hidden = !isPlanner;
   document.querySelector("#addExerciseButton").hidden = !isPlanner;
   await loadData();

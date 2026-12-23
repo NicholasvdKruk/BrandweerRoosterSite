@@ -13,7 +13,7 @@ async function requireMember() {
   }
   const result = await db.from("brandweer_profiles").select("role").eq("id", session.user.id).maybeSingle();
   if (result.error) throw result.error;
-  if (!result.data) throw new Error("Dit account heeft nog geen toegang. Vraag een beheerder om toegang.");
+  if (!result.data) throw new Error("Je aanvraag wacht op goedkeuring door een planner. Probeer later opnieuw.");
   return { user: session.user, role: result.data.role };
 }
 

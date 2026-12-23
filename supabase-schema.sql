@@ -1,5 +1,6 @@
 -- Voer dit eenmaal uit in de SQL Editor van het juiste Supabase-project.
 -- Bestaande tabellen met deze namen worden niet overschreven.
+-- Voer daarna ook supabase-approval.sql uit voor registratieaanvragen.
 begin;
 
 create table public.brandweer_profiles (

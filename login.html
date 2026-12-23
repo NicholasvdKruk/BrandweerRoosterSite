@@ -39,6 +39,21 @@
             <button class="primary-button" type="submit">Inloggen</button>
           </fieldset>
         </form>
+        <button class="secondary-button" type="button" id="showRegister">Account aanvragen</button>
+        <form id="registerForm" aria-describedby="login-notice" hidden>
+          <fieldset>
+            <label>
+              E-mailadres
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label>
+              Wachtwoord
+              <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+            </label>
+            <button class="primary-button" type="submit">Account aanvragen</button>
+            <button class="secondary-button" type="button" id="showLogin">Terug naar inloggen</button>
+          </fieldset>
+        </form>
         <form id="passwordForm" aria-describedby="login-notice" hidden>
           <fieldset>
             <label>
@@ -50,7 +65,7 @@
         </form>
       </section>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" onerror="document.querySelector('#login-notice').textContent='De verbinding met de inlogbibliotheek is mislukt. Controleer je internetverbinding en laad de pagina opnieuw.'; document.querySelector('#loginForm fieldset').disabled=true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" onerror="document.querySelector('#login-notice').textContent='De verbinding met de inlogbibliotheek is mislukt. Controleer je internetverbinding en laad de pagina opnieuw.'; document.querySelector('#loginForm fieldset').disabled=true; document.querySelector('#showRegister').disabled=true"></script>
     <script src="supabase-client.js"></script>
     <script src="login.js"></script>
   </body>

@@ -329,12 +329,35 @@ document.querySelector("#todayButton").addEventListener("click", () => {
 });
 locationFilter.addEventListener("change", render);
 
-document.querySelector(".mobile-menu").addEventListener("click", () => {
-  document.querySelector(".sidebar").classList.toggle("open");
+const mobileMenu = document.querySelector(".mobile-menu");
+const sidebar = document.querySelector(".sidebar");
+const sidebarOverlay = document.querySelector(".sidebar-overlay");
+
+function setMenuOpen(open) {
+  const restoreFocus = !open && window.innerWidth <= 980 &&
+    (sidebar.contains(document.activeElement) || document.activeElement === sidebarOverlay);
+  sidebar.classList.toggle("open", open);
+  sidebarOverlay.hidden = !open;
+  mobileMenu.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) mobileMenu.focus();
+}
+
+mobileMenu.addEventListener("click", () => setMenuOpen(!sidebar.classList.contains("open")));
+document.querySelector(".sidebar-close").addEventListener("click", () => setMenuOpen(false));
+sidebarOverlay.addEventListener("click", () => setMenuOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && sidebar.classList.contains("open")) {
+    setMenuOpen(false);
+    mobileMenu.focus();
+  }
+});
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 980 && sidebar.classList.contains("open")) setMenuOpen(false);
 });
 
 document.querySelectorAll(".nav-item").forEach((button) => {
   button.addEventListener("click", () => {
+    setMenuOpen(false);
     document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
     currentView = button.dataset.view;

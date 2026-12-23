@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 48 48" role="img">
@@ -19,6 +19,9 @@
           <strong>Brandweer</strong>
           <span>Roosterbeheer</span>
         </div>
+        <button class="sidebar-close icon-button" type="button" aria-label="Menu sluiten">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <nav class="nav" aria-label="Hoofdmenu">
@@ -55,10 +58,11 @@
         </button>
       </div>
     </aside>
+    <button class="sidebar-overlay" type="button" aria-label="Menu sluiten" hidden></button>
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu icon-button" type="button" aria-label="Menu">
+        <button class="mobile-menu icon-button" type="button" aria-label="Menu openen" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div>
@@ -96,6 +100,7 @@
       </section>
 
       <section class="roster-card">
+        <p class="roster-hint">Veeg opzij om de hele week te bekijken.</p>
         <div class="roster-grid" id="rosterGrid" role="grid" aria-label="Wekelijks oefenrooster"></div>
       </section>
 

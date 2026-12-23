@@ -14,7 +14,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: var(--ink);
@@ -165,7 +164,7 @@ h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
   color: var(--muted);
 }
 
-.mobile-menu { display: none; }
+.mobile-menu, .sidebar-close, .sidebar-overlay { display: none; }
 
 .toolbar {
   height: 76px;
@@ -206,7 +205,7 @@ h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
 
 .roster-card {
   margin: 0 34px 34px;
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--white);
@@ -218,6 +217,8 @@ h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
   grid-template-columns: repeat(7, minmax(135px, 1fr));
   min-width: 945px;
 }
+
+.roster-hint { display: none; }
 
 .day-column {
   min-height: 560px;
@@ -312,6 +313,7 @@ dialog::backdrop { background: rgba(22, 29, 38, .38); backdrop-filter: blur(2px)
 .person-info strong, .person-info span { display: block; }
 .person-info strong { margin-bottom: 5px; }
 .person-info span { color: var(--muted); font-size: 12px; }
+.person-info, .exercise-card, .info-row, .attendance-person-info { overflow-wrap: anywhere; }
 .role-tag { display: inline-block; margin-top: 8px; border-radius: 20px; background: #edf0f3; padding: 5px 8px; color: #596272; font-size: 10px; font-weight: 800; }
 
 .exercise-library { margin: 0 34px 34px; }
@@ -367,12 +369,18 @@ dialog::backdrop { background: rgba(22, 29, 38, .38); backdrop-filter: blur(2px)
 .attendance-actions .selected-present { border-color: #28855b; background: #edf8f3; color: #28855b; }
 .attendance-actions .selected-absent { border-color: #c13b40; background: #fdf0f0; color: #c13b40; }
 
+@media (min-width: 621px) and (max-width: 1260px) {
+  .roster-hint { display: block; position: sticky; left: 0; width: fit-content; margin: 0; padding: 10px 16px; color: var(--muted); font-size: 12px; }
+}
+
 @media (max-width: 980px) {
-  .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: 10px 0 30px rgba(29, 37, 47, .12); }
-  .sidebar.open { transform: translateX(0); }
+  .sidebar { visibility: hidden; transform: translateX(-100%); transition: transform .2s ease, visibility .2s; box-shadow: 10px 0 30px rgba(29, 37, 47, .12); }
+  .sidebar.open { visibility: visible; transform: translateX(0); }
+  .sidebar-close { display: inline-grid; margin-left: auto; flex: 0 0 auto; }
+  .sidebar-overlay { position: fixed; inset: 0; z-index: 19; display: block; width: 100%; border: 0; background: rgba(22, 29, 38, .4); }
   .main { margin-left: 0; }
   .mobile-menu { display: inline-grid; flex: 0 0 auto; margin-right: 12px; }
-  .roster-card { overflow-x: auto; }
+  .day-add-button { width: 44px; height: 44px; }
   .personnel-view { margin: 0 16px 16px; }
   .personnel-summary { grid-template-columns: repeat(2, 1fr); }
   .personnel-list { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
@@ -385,19 +393,38 @@ dialog::backdrop { background: rgba(22, 29, 38, .38); backdrop-filter: blur(2px)
   .topbar h1 { font-size: 19px; }
   .topbar .eyebrow { display: none; }
   .topbar .primary-button { width: 42px; padding: 0; font-size: 0; }
-  .toolbar { height: auto; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+  .toolbar { height: auto; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }
+  .week-control { justify-content: space-between; }
+  .week-control .icon-button { width: 44px; height: 44px; }
   .filters { align-items: stretch; }
-  .select-wrap span { display: none; }
+  .select-wrap { flex: 1; min-width: 0; }
   .roster-card { margin: 0 16px 16px; }
+  .roster-grid { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .day-column { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .day-column:last-child { border-bottom: 0; }
+  .day-column.today { background: var(--today); }
+  .day-header { height: auto; min-height: 60px; border-bottom: 0; }
+  .day-header > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+  .day-header .day-number { margin-top: 0; }
+  .shift-list { padding-top: 0; }
+  .shift-list:empty { display: none; }
+  .shift-card { min-height: 76px; }
   .form-grid { grid-template-columns: 1fr; max-height: 60vh; overflow-y: auto; }
+  .form-grid input, .form-grid select { font-size: 16px; }
   .dialog-actions { height: auto; min-height: 72px; }
+  .personnel-list, .exercise-list { grid-template-columns: minmax(0, 1fr); }
+  .personnel-toolbar, .library-toolbar { height: auto; flex-direction: column; align-items: stretch; gap: 10px; }
+  .personnel-toolbar .search-wrap, .library-toolbar .search-wrap { width: 100%; }
   .detail-header { padding: 0 16px; }
   .detail-content { padding: 20px 16px; }
+  .detail-title-row { gap: 12px; }
+  .detail-title-row h1 { font-size: 24px; overflow-wrap: anywhere; }
   .detail-grid { grid-template-columns: 1fr; }
   .attendance-personnel { grid-template-columns: 1fr; }
   .attendance-columns { grid-template-columns: 1fr; }
-  .personnel-register .attendance-header { align-items: flex-start; gap: 10px; }
-  .personnel-register .search-wrap { width: 210px; }
-  .exercise-list { grid-template-columns: 1fr; }
-  .library-toolbar { height: auto; align-items: flex-start; gap: 10px; }
+  .personnel-register .attendance-header { align-items: stretch; flex-direction: column; gap: 10px; }
+  .personnel-register .search-wrap { width: 100%; }
+  .attendance-person-row { flex-wrap: wrap; }
+  .attendance-actions { flex: 1 1 100%; }
+  .attendance-actions button { min-height: 44px; flex: 1; }
 }

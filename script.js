@@ -23,7 +23,8 @@ const sampleShifts = [
   }
 ];
 
-let shifts = loadShifts();
+let shifts = [];
+let isPlanner = false;
 
 const samplePersonnel = [
   { id: "1", name: "Mark de Boer", role: "Bevelvoerder" },
@@ -48,7 +49,7 @@ const samplePersonnel = [
   { id: "20", name: "Sem van der Meer", role: "Aspirant-brandweerman" }
 ];
 
-let personnel = loadPersonnel();
+let personnel = [];
 
 const sampleExerciseTemplates = [
   { id: "template-1", title: "Woensdagoefening", description: "Gebruik de blusleiding en oefen de aansluiting op de tankautospuit.", location: "Post 1", start: "19:00", end: "23:00" },
@@ -56,49 +57,8 @@ const sampleExerciseTemplates = [
   { id: "template-3", title: "Verkeersongeval", description: "Oefenen van vrijwerken en stabiliseren na een verkeersongeval.", location: "Post 2", start: "19:00", end: "22:00" }
 ];
 
-let exerciseTemplates = loadExerciseTemplates();
+let exerciseTemplates = [];
 let editingTemplateId = null;
-
-function loadExerciseTemplates() {
-  const saved = localStorage.getItem("brandweer-exercise-templates");
-  if (!saved) return sampleExerciseTemplates;
-  try {
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? parsed : sampleExerciseTemplates;
-  } catch { return sampleExerciseTemplates; }
-}
-
-function saveExerciseTemplates() {
-  localStorage.setItem("brandweer-exercise-templates", JSON.stringify(exerciseTemplates));
-}
-
-function loadPersonnel() {
-  const saved = localStorage.getItem("brandweer-personnel");
-  if (!saved) return samplePersonnel;
-  try {
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) && parsed.length ? parsed : samplePersonnel;
-  } catch { return samplePersonnel; }
-}
-
-function savePersonnel() {
-  localStorage.setItem("brandweer-personnel", JSON.stringify(personnel));
-}
-
-function loadShifts() {
-  const saved = localStorage.getItem("brandweer-shifts");
-  if (!saved) return sampleShifts;
-  try {
-    const parsed = JSON.parse(saved);
-    return parsed.every((shift) => shift.title && shift.start && shift.end)
-      ? parsed
-      : sampleShifts;
-  } catch { return sampleShifts; }
-}
-
-function saveShifts() {
-  localStorage.setItem("brandweer-shifts", JSON.stringify(shifts));
-}
 
 function startOfWeek(date) {
   const copy = new Date(date);
@@ -184,7 +144,7 @@ function render() {
       card.className = "shift-card";
       card.dataset.location = shift.location;
       card.innerHTML = `
-        <span class="time">${shift.start} - ${shift.end}</span>
+        <span class="time">${escapeHtml(shift.start)} - ${escapeHtml(shift.end)}</span>
         <span class="person">${escapeHtml(shift.title)}</span>
         <span class="role">${escapeHtml(shift.location)}</span>
       `;
@@ -195,12 +155,7 @@ function render() {
         }
         const params = new URLSearchParams({
           id: shift.id,
-          date: dateKey,
-          title: shift.title,
-          location: shift.location,
-          start: shift.start,
-          end: shift.end,
-          description: shift.description || "Geen aanvullende informatie."
+          date: dateKey
         });
         window.location.href = `exercise.html?${params.toString()}`;
       });
@@ -213,8 +168,8 @@ function render() {
 
 function escapeHtml(value) {
   const element = document.createElement("span");
-  element.textContent = value;
-  return element.innerHTML;
+  element.textContent = String(value);
+  return element.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function initials(name) {
@@ -224,7 +179,7 @@ function initials(name) {
 function renderShiftTemplateOptions() {
   const select = document.querySelector("#shiftTemplate");
   select.innerHTML = exerciseTemplates.map((template) =>
-    `<option value="${template.id}">${escapeHtml(template.title)}</option>`
+    `<option value="${escapeHtml(template.id)}">${escapeHtml(template.title)}</option>`
   ).join("");
 }
 
@@ -260,7 +215,7 @@ function renderPersonnel() {
 
   document.querySelector("#personnelList").innerHTML = filtered.map((person) => `
     <article class="person-card">
-      <div class="avatar">${initials(person.name)}</div>
+      <div class="avatar">${escapeHtml(initials(person.name))}</div>
       <div class="person-info">
         <strong>${escapeHtml(person.name)}</strong>
         <span>${person.role === "Brandweerman-manschappen"
@@ -414,11 +369,11 @@ function renderExerciseLibrary() {
     <article class="exercise-card">
       <div class="exercise-card-head">
         <h3>${escapeHtml(template.title)}</h3>
-        <button class="edit-exercise" type="button" data-template-id="${template.id}" aria-label="Bewerk ${escapeHtml(template.title)}">
+        ${isPlanner ? `<button class="edit-exercise" type="button" data-template-id="${escapeHtml(template.id)}" aria-label="Bewerk ${escapeHtml(template.title)}">
           <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </button>
+        </button>` : ""}
       </div>
-      <p class="exercise-card-meta">${template.start} - ${template.end}</p>
+      <p class="exercise-card-meta">${escapeHtml(template.start)} - ${escapeHtml(template.end)}</p>
       <div class="exercise-card-location">${escapeHtml(template.location)}</div>
       <p class="exercise-card-description">${escapeHtml(template.description)}</p>
     </article>
@@ -456,35 +411,38 @@ document.querySelector("#closeExerciseDialog").addEventListener("click", () => e
 document.querySelector("#cancelExerciseDialog").addEventListener("click", () => exerciseDialog.close());
 document.querySelector("#exerciseSearch").addEventListener("input", renderExerciseLibrary);
 
-exerciseForm.addEventListener("submit", (event) => {
+exerciseForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(exerciseForm);
   const template = {
-    id: editingTemplateId || `template-${Date.now()}`,
+    id: editingTemplateId || crypto.randomUUID(),
     title: data.get("title").trim(),
     description: data.get("description").trim(),
     location: data.get("location"),
     start: data.get("start"),
     end: data.get("end")
   };
-  if (editingTemplateId) {
-    exerciseTemplates = exerciseTemplates.map((item) => item.id === editingTemplateId ? template : item);
-  } else {
-    exerciseTemplates.push(template);
-  }
-  saveExerciseTemplates();
-  exerciseDialog.close();
-  renderExerciseLibrary();
-  renderShiftTemplateOptions();
+  try {
+    const result = await db.from("brandweer_templates").upsert(template).select().single();
+    if (result.error) throw result.error;
+    exerciseTemplates = [...exerciseTemplates.filter((item) => item.id !== template.id), result.data];
+    exerciseDialog.close();
+    renderExerciseLibrary();
+    renderShiftTemplateOptions();
+  } catch (error) { showError(error); }
 });
 
-document.querySelector("#deleteExercise").addEventListener("click", () => {
+document.querySelector("#deleteExercise").addEventListener("click", async () => {
   if (!editingTemplateId) return;
-  exerciseTemplates = exerciseTemplates.filter((template) => template.id !== editingTemplateId);
-  saveExerciseTemplates();
-  exerciseDialog.close();
-  renderExerciseLibrary();
-  renderShiftTemplateOptions();
+  try {
+    const result = await db.from("brandweer_templates").delete().eq("id", editingTemplateId).select();
+    if (result.error) throw result.error;
+    if (!result.data.length) throw new Error("De oefening kon niet worden verwijderd.");
+    exerciseTemplates = exerciseTemplates.filter((template) => template.id !== editingTemplateId);
+    exerciseDialog.close();
+    renderExerciseLibrary();
+    renderShiftTemplateOptions();
+  } catch (error) { showError(error); }
 });
 
 const personnelDialog = document.querySelector("#personnelDialog");
@@ -498,27 +456,32 @@ document.querySelector("#addPersonnelButton").addEventListener("click", () => {
 document.querySelector("#closePersonnelDialog").addEventListener("click", () => personnelDialog.close());
 document.querySelector("#cancelPersonnelDialog").addEventListener("click", () => personnelDialog.close());
 
-personnelForm.addEventListener("submit", (event) => {
+personnelForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(personnelForm);
-  personnel.push({
-    id: String(Date.now()),
+  const person = {
+    id: crypto.randomUUID(),
     name: data.get("name").trim(),
     role: data.get("role")
-  });
-  savePersonnel();
-  personnelDialog.close();
-  renderPersonnel();
+  };
+  try {
+    const result = await db.from("brandweer_personnel").insert(person).select().single();
+    if (result.error) throw result.error;
+    personnel.push(result.data);
+    personnelDialog.close();
+    renderPersonnel();
+  } catch (error) { showError(error); }
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const data = new FormData(form);
   const template = exerciseTemplates.find((item) => item.id === data.get("template"));
   if (!template) return;
   const shift = {
-    id: editingId || String(Date.now()),
+    id: editingId || crypto.randomUUID(),
     recurring: false,
+    weekday: null,
     date: data.get("date"),
     location: data.get("location"),
     title: template.title,
@@ -527,29 +490,120 @@ form.addEventListener("submit", (event) => {
     end: data.get("end")
   };
 
-  if (editingId) {
-    shifts = shifts.map((item) => item.id === editingId ? shift : item);
-  } else {
-    shifts.push(shift);
-  }
-
-  saveShifts();
-  closeDialog();
-  render();
+  try {
+    const result = await db.from("brandweer_shifts").upsert(shift).select().single();
+    if (result.error) throw result.error;
+    shifts = [...shifts.filter((item) => item.id !== shift.id), result.data];
+    closeDialog();
+    render();
+  } catch (error) { showError(error); }
 });
 
-deleteShiftButton.addEventListener("click", () => {
+deleteShiftButton.addEventListener("click", async () => {
   if (!editingId) return;
-  shifts = shifts.filter((shift) => shift.id !== editingId);
-  saveShifts();
-  closeDialog();
-  render();
+  try {
+    const result = await db.from("brandweer_shifts").delete().eq("id", editingId).select();
+    if (result.error) throw result.error;
+    if (!result.data.length) throw new Error("De oefening kon niet worden verwijderd.");
+    shifts = shifts.filter((shift) => shift.id !== editingId);
+    closeDialog();
+    render();
+  } catch (error) { showError(error); }
 });
 
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) closeDialog();
 });
 
-render();
-renderPersonnel();
-document.querySelector("#addShiftButton").hidden = true;
+async function logout(event) {
+  event.preventDefault();
+  const { error } = await db.auth.signOut();
+  if (error) return showError(error);
+  location.replace("login.html");
+}
+document.querySelector("#logoutLink").addEventListener("click", logout);
+document.querySelector("#errorLogout").addEventListener("click", logout);
+
+async function loadData() {
+  const results = await Promise.all([
+    db.from("brandweer_shifts").select(),
+    db.from("brandweer_personnel").select(),
+    db.from("brandweer_templates").select()
+  ]);
+  const failure = results.find((result) => result.error);
+  if (failure) throw failure.error;
+  [shifts, personnel, exerciseTemplates] = results.map((result) => result.data);
+  render();
+  renderPersonnel();
+  renderExerciseLibrary();
+  renderShiftTemplateOptions();
+}
+
+function localArray(key, fallback) {
+  const value = localStorage.getItem(key);
+  if (value === null) return fallback;
+  const parsed = JSON.parse(value);
+  if (!Array.isArray(parsed)) throw new Error(`Ongeldige lokale gegevens: ${key}`);
+  return parsed;
+}
+
+document.querySelector("#importButton").addEventListener("click", async () => {
+  const missing = [
+    ["brandweer-personnel", "personeel"],
+    ["brandweer-exercise-templates", "oefeningenbibliotheek"],
+    ["brandweer-shifts", "rooster"]
+  ].filter(([key]) => localStorage.getItem(key) === null).map(([, label]) => label);
+  const examples = missing.length ? `\n\nGeen lokaal opgeslagen gegevens voor: ${missing.join(", ")}. Hiervoor worden de oorspronkelijke voorbeelden gebruikt.` : "";
+  if (!confirm(`Zet de gegevens van ${location.origin} in deze browser over naar een lege database? Lokale gegevens blijven bewaard.${examples}`)) return;
+  const button = document.querySelector("#importButton");
+  button.disabled = true;
+  try {
+    const people = localArray("brandweer-personnel", samplePersonnel);
+    const templates = localArray("brandweer-exercise-templates", sampleExerciseTemplates);
+    const localShifts = localArray("brandweer-shifts", sampleShifts).map((shift) => ({
+      id: shift.id, recurring: !!shift.recurring, weekday: shift.recurring ? shift.weekday : null,
+      date: shift.recurring ? null : shift.date, location: shift.location, title: shift.title,
+      description: shift.description || "", start: shift.start, end: shift.end
+    }));
+    const attendance = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key.startsWith("exercise-attendance-")) continue;
+      const match = /^exercise-attendance-(.+)-(\d{4}-\d{2}-\d{2})$/.exec(key);
+      if (!match) throw new Error(`Ongeldige aanwezigheidsgegevens: ${key}`);
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) throw new Error(`Ongeldige aanwezigheidsgegevens: ${key}`);
+      for (const [personId, status] of Object.entries(saved)) {
+        attendance.push({ shift_id: match[1], date: match[2], person_id: personId, status });
+      }
+    }
+    const result = await db.rpc("brandweer_import", { people, templates, shifts: localShifts, attendance });
+    if (result.error) throw result.error;
+    await loadData();
+    button.hidden = true;
+    alert("De lokale gegevens zijn overgezet. De oorspronkelijke gegevens zijn bewaard.");
+  } catch (error) { showError(error); }
+  finally { button.disabled = false; }
+});
+
+async function initialize() {
+  const member = await requireMember();
+  if (!member) return;
+  isPlanner = member.role === "planner";
+  document.querySelector(".profile-copy strong").textContent = member.user.email || "Ingelogd";
+  document.querySelector(".profile-copy span").textContent = isPlanner ? "Planner" : "Lid";
+  document.querySelector('[data-view="roster-maker"]').hidden = !isPlanner;
+  document.querySelector("#addPersonnelButton").hidden = !isPlanner;
+  document.querySelector("#addExerciseButton").hidden = !isPlanner;
+  await loadData();
+  document.querySelector("#appContent").hidden = false;
+  document.querySelector("#importButton").hidden = !isPlanner || !!(shifts.length || personnel.length || exerciseTemplates.length);
+}
+
+initialize().catch((error) => {
+  console.error(error);
+  const message = document.querySelector("#appError");
+  message.textContent = `De gegevens konden niet worden geladen: ${error.message}`;
+  message.hidden = false;
+  document.querySelector("#errorLogout").hidden = false;
+});

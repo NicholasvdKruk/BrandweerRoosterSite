@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oefening - Brandweer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="detail-page">
+    <main class="detail-main">
+      <header class="detail-header">
+        <a class="back-button" href="index.html" aria-label="Terug naar rooster">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          Terug naar rooster
+        </a>
+        <button class="icon-button" type="button" aria-label="Instellingen">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+        </button>
+      </header>
+
+      <section class="detail-content">
+        <div class="detail-title-row">
+          <div>
+            <p class="eyebrow" id="exerciseDate">Oefendatum</p>
+            <h1 id="exerciseTitle">Woensdagoefening</h1>
+          </div>
+          <span class="status-badge" id="exerciseStatus">Gepland</span>
+        </div>
+
+        <div class="detail-grid">
+          <article class="detail-card exercise-info">
+            <h2>Oefeningdetails</h2>
+            <div class="info-row">
+              <span class="info-label">Locatie</span>
+              <strong id="exerciseLocation">Post 1</strong>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Tijd</span>
+              <strong id="exerciseTime">19:00 - 23:00</strong>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Omschrijving</span>
+              <p id="exerciseDescription"></p>
+            </div>
+          </article>
+
+          <article class="detail-card attendance-card">
+            <div class="attendance-header">
+              <h2>Aanwezigheid</h2>
+              <div class="attendance-total">
+                <strong id="attendanceCount">0</strong>
+                <span>van de <span id="personnelCount">20</span></span>
+              </div>
+            </div>
+            <div class="attendance-columns">
+              <section>
+                <h3><span class="dot present"></span>Aanwezig <span id="presentCount">0</span></h3>
+                <div id="presentList" class="attendance-list"></div>
+              </section>
+              <section>
+                <h3><span class="dot absent"></span>Afwezig <span id="absentCount">0</span></h3>
+                <div id="absentList" class="attendance-list"></div>
+              </section>
+            </div>
+          </article>
+        </div>
+
+        <section class="detail-card personnel-register">
+          <div class="attendance-header">
+            <h2>Personeelslijst</h2>
+            <label class="search-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="attendanceSearch" type="search" placeholder="Zoek persoon" />
+            </label>
+          </div>
+          <div id="attendancePersonnel" class="attendance-personnel"></div>
+        </section>
+      </section>
+    </main>
+    <script src="exercise.js"></script>
+  </body>
+</html>

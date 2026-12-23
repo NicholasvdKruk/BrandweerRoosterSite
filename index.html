@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brandweer Rooster</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M24 4 42 10v12c0 11.4-7.4 19.5-18 22C13.4 41.5 6 33.4 6 22V10l18-6Z" />
+            <path class="brand-mark-cut" d="M24 14c-5 6-8 10-8 15a8 8 0 0 0 16 0c0-5-3-9-8-15Zm0 8c2 3 3 5 3 7a3 3 0 0 1-6 0c0-2 1-4 3-7Z" />
+          </svg>
+        </div>
+        <div>
+          <strong>Brandweer</strong>
+          <span>Roosterbeheer</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Hoofdmenu">
+        <button class="nav-item active" type="button" data-view="roster">
+          <svg viewBox="0 0 24 24"><path d="M7 2v3M17 2v3M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>
+          <span>Rooster</span>
+        </button>
+        <button class="nav-item" type="button" data-view="roster-maker">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Rooster maken</span>
+        </button>
+        <button class="nav-item" type="button" data-view="employees">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Personeel</span>
+        </button>
+        <button class="nav-item" type="button" data-view="exercises">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v14H6.5A2.5 2.5 0 0 0 4 19.5ZM8 7h8M8 11h6"/></svg>
+          <span>Oefeningen</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V20h-2v-.48A1.7 1.7 0 0 0 12.36 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.4 15a1.7 1.7 0 0 0-1.56-1.04H7v-2h.84A1.7 1.7 0 0 0 9.4 10.92a1.7 1.7 0 0 0-.34-1.88l-.06-.06L10.42 7.56l.06.06A1.7 1.7 0 0 0 12.36 7.3 1.7 1.7 0 0 0 13.4 5.74V5h2v.74A1.7 1.7 0 0 0 16.44 7.3a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.96 11.3H22v2h-1.04A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          <span>Instellingen</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">JD</div>
+        <div class="profile-copy">
+          <strong>Oefeningen</strong>
+          <span>Roosteraar</span>
+        </div>
+        <button class="icon-button" type="button" aria-label="Uitloggen">
+          <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <p class="eyebrow">Oefeningenplanning</p>
+          <h1>Wekelijks rooster</h1>
+        </div>
+        <button class="primary-button" id="addShiftButton" type="button" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Rooster maken
+        </button>
+      </header>
+
+      <section class="toolbar" aria-label="Roosterfilters">
+        <div class="week-control">
+          <button class="icon-button" id="previousWeek" type="button" aria-label="Vorige week">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="week-label" id="weekLabel" type="button">Deze week</button>
+          <button class="icon-button" id="nextWeek" type="button" aria-label="Volgende week">
+            <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="filters">
+          <label class="select-wrap">
+            <span>Locatie</span>
+            <select id="locationFilter" aria-label="Locatie filter">
+              <option value="all">Alle locaties</option>
+              <option value="Post 1">Post 1</option>
+              <option value="Post 2">Post 2</option>
+            </select>
+          </label>
+          <button class="today-button" id="todayButton" type="button">Vandaag</button>
+        </div>
+      </section>
+
+      <section class="roster-card">
+        <div class="roster-grid" id="rosterGrid" role="grid" aria-label="Wekelijks oefenrooster"></div>
+      </section>
+
+      <section class="personnel-view" id="personnelView" hidden>
+        <div class="personnel-summary" id="personnelSummary"></div>
+        <div class="personnel-toolbar">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="personnelSearch" type="search" placeholder="Zoek op naam of functie" />
+          </label>
+          <button class="primary-button" id="addPersonnelButton" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Persoon toevoegen
+          </button>
+        </div>
+        <div class="personnel-list" id="personnelList"></div>
+      </section>
+
+      <section class="exercise-library" id="exerciseLibrary" hidden>
+        <div class="library-toolbar">
+          <label class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="exerciseSearch" type="search" placeholder="Zoek oefening" />
+          </label>
+          <button class="primary-button" id="addExerciseButton" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Oefening aanmaken
+          </button>
+        </div>
+        <div class="exercise-list" id="exerciseList"></div>
+      </section>
+    </main>
+
+    <dialog id="personnelDialog">
+      <form id="personnelForm">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Personeelsregister</p>
+            <h2>Persoon toevoegen</h2>
+          </div>
+          <button class="icon-button" id="closePersonnelDialog" type="button" aria-label="Sluiten">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Naam
+            <input type="text" name="name" placeholder="Voor- en achternaam" required />
+          </label>
+          <label>
+            Functie
+            <select name="role" required>
+              <option value="Bevelvoerder">Bevelvoerder</option>
+              <option value="Voertuigbediener">Voertuigbediener / chauffeur</option>
+              <option value="Brandweerman-manschappen">Brandweerman / manschap</option>
+              <option value="Aspirant-brandweerman">Aspirant-brandweerman</option>
+            </select>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <span></span>
+          <div>
+            <button class="secondary-button" id="cancelPersonnelDialog" type="button">Annuleren</button>
+            <button class="primary-button" type="submit">Opslaan</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="exerciseDialog">
+      <form id="exerciseForm">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Oefeningenbibliotheek</p>
+            <h2 id="exerciseDialogTitle">Oefening aanmaken</h2>
+          </div>
+          <button class="icon-button" id="closeExerciseDialog" type="button" aria-label="Sluiten">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Naam
+            <input type="text" name="title" placeholder="Naam van de oefening" required />
+          </label>
+          <label>
+            Begintijd
+            <input type="time" name="start" value="19:00" required />
+          </label>
+          <label>
+            Eindtijd
+            <input type="time" name="end" value="23:00" required />
+          </label>
+          <label>
+            Locatie
+            <select name="location" required>
+              <option value="Post 1">Post 1</option>
+              <option value="Post 2">Post 2</option>
+            </select>
+          </label>
+          <label style="grid-column: 1 / -1">
+            Omschrijving
+            <input type="text" name="description" placeholder="Omschrijving van de oefening" />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="danger-button" id="deleteExercise" type="button">Verwijderen</button>
+          <div>
+            <button class="secondary-button" id="cancelExerciseDialog" type="button">Annuleren</button>
+            <button class="primary-button" type="submit">Opslaan</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="shiftDialog">
+      <form method="dialog" id="shiftForm">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Oefeningenrooster</p>
+            <h2 id="dialogTitle">Oefening toevoegen</h2>
+          </div>
+          <button class="icon-button" id="closeDialog" type="button" aria-label="Sluiten">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Datum
+            <input type="date" name="date" required />
+          </label>
+          <label>
+            Locatie
+            <select name="location" required>
+              <option value="Post 1">Post 1</option>
+              <option value="Post 2">Post 2</option>
+            </select>
+          </label>
+          <label>
+            Oefening
+            <select name="template" id="shiftTemplate" required></select>
+          </label>
+          <label>
+            Beschrijving
+            <input type="text" name="description" value="Gebruik de blusleiding en oefen de aansluiting op de tankautospuit." placeholder="Omschrijving van de oefening" />
+          </label>
+          <label>
+            Begintijd
+            <input type="time" name="start" value="19:00" required />
+          </label>
+          <label>
+            Eindtijd
+            <input type="time" name="end" value="23:00" required />
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="danger-button" id="deleteShift" type="button">Verwijderen</button>
+          <div>
+            <button class="secondary-button" id="cancelDialog" type="button">Annuleren</button>
+            <button class="primary-button" type="submit">Opslaan</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>

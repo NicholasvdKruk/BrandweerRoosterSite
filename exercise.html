@@ -18,11 +18,12 @@
         </button>
       </header>
 
-      <section class="detail-content">
+      <p id="detailError" role="alert" hidden></p>
+      <section class="detail-content" hidden>
         <div class="detail-title-row">
           <div>
             <p class="eyebrow" id="exerciseDate">Oefendatum</p>
-            <h1 id="exerciseTitle">Woensdagoefening</h1>
+            <h1 id="exerciseTitle">Oefening laden...</h1>
           </div>
           <span class="status-badge" id="exerciseStatus">Gepland</span>
         </div>
@@ -32,11 +33,11 @@
             <h2>Oefeningdetails</h2>
             <div class="info-row">
               <span class="info-label">Locatie</span>
-              <strong id="exerciseLocation">Post 1</strong>
+              <strong id="exerciseLocation"></strong>
             </div>
             <div class="info-row">
               <span class="info-label">Tijd</span>
-              <strong id="exerciseTime">19:00 - 23:00</strong>
+              <strong id="exerciseTime"></strong>
             </div>
             <div class="info-row">
               <span class="info-label">Omschrijving</span>
@@ -49,7 +50,7 @@
               <h2>Aanwezigheid</h2>
               <div class="attendance-total">
                 <strong id="attendanceCount">0</strong>
-                <span>van de <span id="personnelCount">20</span></span>
+                <span>van de <span id="personnelCount">0</span></span>
               </div>
             </div>
             <div class="attendance-columns">
@@ -77,6 +78,8 @@
         </section>
       </section>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" onerror="document.querySelector('#detailError').textContent='De verbinding met de inlogbibliotheek is mislukt. Controleer je internetverbinding en laad de pagina opnieuw.'; document.querySelector('#detailError').hidden=false"></script>
+    <script src="supabase-client.js"></script>
     <script src="exercise.js"></script>
   </body>
 </html>
